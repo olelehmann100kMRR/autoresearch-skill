@@ -94,9 +94,11 @@ The dashboard must:
 - Show current status: "Running experiment [N]..." or "Idle"
 - Use clean styling with soft colors (white background, pastel accents, clean sans-serif font)
 
-Generate the dashboard as a single self-contained HTML file with inline CSS and JavaScript. Use Chart.js loaded from CDN for the line chart. The JS should fetch `results.json` (which you update after each experiment alongside results.tsv) and re-render.
+Generate the dashboard as a single self-contained HTML file with inline CSS and JavaScript. Use Chart.js loaded from a reliable CDN (like `https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js`) for the line chart. The JS should fetch `results.json` (which you update after each experiment alongside results.tsv) and re-render.
 
-**Open it immediately** after creating it: `open dashboard.html` (macOS) so the user can see it in their browser.
+**Open it immediately** after creating it:
+1. Start a silent local web server to avoid CORS issues: `python3 -m http.server 8000 --directory autoresearch-[skill-name] > /dev/null 2>&1 &` (if port 8000 is in use, pick another).
+2. Open the URL so the user can see it in their browser. Use the correct command for the current OS (`open` on macOS, `xdg-open` on Linux, `start` on Windows), or use Python cross-platform: `python3 -c "import webbrowser; webbrowser.open('http://localhost:8000/dashboard.html')".
 
 **Update `results.json`** after every experiment so the dashboard stays current. The JSON format:
 
@@ -132,13 +134,15 @@ When the run finishes (user stops it or ceiling hit), update `status` to `"compl
 
 Run the skill AS-IS before changing anything. This is experiment #0.
 
-1. Create a working directory: `autoresearch-[skill-name]/` inside the skill's folder
-2. Create `results.tsv` with the header row
-3. Create `results.json` and `dashboard.html`, then open the dashboard in the browser
-4. Back up the original SKILL.md as `SKILL.md.baseline`
-5. Run the skill [N] times using the test inputs
-6. Score every output against every eval
-7. Record the baseline score and update both results.tsv and results.json
+1. **Ask the user what to name the new version.** Example: "What should I call the optimized version? (e.g., anti-slop-v2, anti-slop-optimized)" The user picks the name.
+2. Create a working directory: `autoresearch-[skill-name]/` inside the skill's folder
+3. **Copy the original SKILL.md into the working directory as `[user-chosen-name].md`** — this is the copy you will mutate. NEVER edit the original SKILL.md. All mutations happen on this copy only.
+4. Also save `SKILL.md.baseline` in the working directory (identical to the original — this is your revert target)
+4. Create `results.tsv` with the header row
+5. Create `results.json` and `dashboard.html`, then open the dashboard in the browser
+6. Run the skill [N] times using the test inputs (use [user-chosen-name].md for all runs)
+7. Score every output against every eval
+8. Record the baseline score and update both results.tsv and results.json
 
 **results.tsv format (tab-separated):**
 
@@ -175,16 +179,16 @@ This is the core autoresearch loop. Once started, run autonomously until stopped
    - Making the skill longer without a specific reason
    - Adding vague instructions like "make it better" or "be more creative"
 
-3. **Make the change.** Edit SKILL.md with ONE targeted mutation.
+3. **Make the change.** Edit `[user-chosen-name].md` (in the working directory) with ONE targeted mutation. NEVER touch the original SKILL.md.
 
 4. **Run the experiment.** Execute the skill [N] times with the same test inputs.
 
 5. **Score it.** Run every output through every eval. Calculate total score.
 
 6. **Decide: keep or discard.**
-   - Score improved → **KEEP.** Log it. This is the new baseline.
-   - Score stayed the same → **DISCARD.** Revert SKILL.md to previous version. The change added complexity without improvement.
-   - Score got worse → **DISCARD.** Revert SKILL.md to previous version.
+   - Score improved → **KEEP.** Log it. This is the new baseline for `[user-chosen-name].md`.
+   - Score stayed the same → **DISCARD.** Revert `[user-chosen-name].md` to previous version. The change added complexity without improvement.
+   - Score got worse → **DISCARD.** Revert `[user-chosen-name].md` to previous version.
 
 7. **Log the result** in results.tsv.
 
@@ -226,7 +230,7 @@ When the user returns or the loop stops, present:
 3. **Keep rate:** How many mutations were kept vs discarded
 4. **Top 3 changes that helped most** (from the changelog)
 5. **Remaining failure patterns** (what the skill still gets wrong, if anything)
-6. **The improved SKILL.md** (already saved in place)
+6. **The improved [user-chosen-name].md** (in the working directory — the original SKILL.md is untouched)
 7. **Location of results.tsv and changelog.md** for reference
 
 ---
@@ -244,7 +248,7 @@ autoresearch-[skill-name]/
 └── SKILL.md.baseline    # original skill before optimization
 ```
 
-Plus the improved SKILL.md saved back to its original location.
+**The original SKILL.md is NEVER modified.** The improved version lives in `[user-chosen-name].md`. The user can review, diff, and manually apply changes if they choose. Do NOT offer to overwrite the original. Do NOT copy the working file over the original. The whole point is that the original stays safe.
 
 **results.tsv example:**
 
