@@ -31,7 +31,7 @@ Take any existing skill, define what "good output" looks like as binary yes/no c
 
 1. **Target skill** — Which skill do you want to optimize? (need the exact path to SKILL.md)
 2. **Test inputs** — What 3-5 different prompts/scenarios should we test the skill with? (variety matters — pick inputs that cover different use cases so we don't overfit to one scenario)
-3. **Eval criteria** — What 3-6 binary yes/no checks define a good output? (these are your "test questions" — see [references/eval-guide.md](references/eval-guide.md) for how to write good evals)
+3. **Eval criteria** — What 3-6 binary yes/no checks define a good output? (these are your "test questions" — see [./eval-guide.md](./eval-guide.md) for how to write good evals)
 4. **Runs per experiment** — How many times should we run the skill per mutation? Default: 5. (more runs = more reliable scores, but slower and more expensive. 5 is the sweet spot for most skills.)
 5. **Run interval** — How often should experiments cycle? Default: every 2 minutes. (shorter = faster iteration, but costs more)
 6. **Budget cap** — Optional. Max number of experiment cycles before stopping. Default: no cap (runs until you stop it).
